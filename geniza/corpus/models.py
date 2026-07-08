@@ -31,7 +31,7 @@ from djiffy.models import Manifest
 from modeltranslation.manager import MultilingualQuerySet
 from parasolr.django.indexing import ModelIndexable
 from piffle.image import IIIFImageClient
-from piffle.presentation import IIIFException, IIIFPresentation
+from piffle.presentation import IIIFException
 from requests.exceptions import ConnectionError
 from taggit.managers import TaggableManager
 from unidecode import unidecode
@@ -48,7 +48,11 @@ from geniza.common.signals import detach_logentries
 from geniza.common.utils import absolutize_url
 from geniza.corpus.annotation_utils import document_id_from_manifest_uri
 from geniza.corpus.dates import DocumentDateMixin, PartialDate, standard_date_display
-from geniza.corpus.iiif_utils import GenizaManifestImporter, get_iiif_string
+from geniza.corpus.iiif_utils import (
+    GenizaIIIFPresentation,
+    GenizaManifestImporter,
+    get_iiif_string,
+)
 from geniza.corpus.solr_queryset import DocumentSolrQuerySet
 from geniza.footnotes.models import Creator, Footnote
 
@@ -300,7 +304,7 @@ class Fragment(TrackChangesModel):
         # if not cached, load from remote url
         elif allow_network_reqs:
             try:
-                manifest = IIIFPresentation.from_url(self.iiif_url)
+                manifest = GenizaIIIFPresentation.from_url(self.iiif_url)
                 for canvas in manifest.sequences[0].canvases:
                     image_id = canvas.images[0].resource.service.id
                     images.append(IIIFImageClient(*image_id.rsplit("/", 1)))
@@ -1302,7 +1306,7 @@ class Document(ModelIndexable, DocumentDateMixin, PermalinkMixin, TaggableMixin)
         extra_attrs_set = set()
         for url in self.iiif_urls():
             # NOTE: If this url fails, may raise IIIFException
-            remote_manifest = IIIFPresentation.from_url(url)
+            remote_manifest = GenizaIIIFPresentation.from_url(url)
             # CUDL attribution has some variation in tags;
             # would be nice to preserve tagged version,
             # for now, ignore tags so we can easily de-dupe

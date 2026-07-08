@@ -28,7 +28,6 @@ from django.views.generic import DetailView, FormView, ListView
 from django.views.generic.edit import FormMixin
 from parasolr.django.views import SolrLastModifiedMixin
 from parasolr.solr.base import SolrConnectionNotFound
-from piffle.presentation import IIIFPresentation
 from requests.exceptions import ConnectionError
 from tabular_export.admin import export_to_csv_response
 from taggit.models import Tag
@@ -37,6 +36,7 @@ from geniza.common.utils import absolutize_url
 from geniza.common.views import SolrDownError, SolrDownMixin
 from geniza.corpus import iiif_utils
 from geniza.corpus.forms import DocumentMergeForm, DocumentSearchForm, TagMergeForm
+from geniza.corpus.iiif_utils import GenizaIIIFPresentation
 from geniza.corpus.ja import contains_arabic, contains_hebrew, ja_arabic_chars
 from geniza.corpus.models import Document, TextBlock
 from geniza.corpus.solr_queryset import DocumentSolrQuerySet
@@ -714,7 +714,7 @@ class DocumentManifestView(DocumentDetailView):
         attributions = set()
         for url in iiif_urls:
             # NOTE: If this url fails, may raise IIIFException
-            remote_manifest = IIIFPresentation.from_url(url)
+            remote_manifest = GenizaIIIFPresentation.from_url(url)
             # CUDL attribution has some variation in tags;
             # would be nice to preserve tagged version,
             # for now, ignore tags so we can easily de-dupe
@@ -832,7 +832,7 @@ class DocumentAnnotationListView(DocumentDetailView):
             iiif_urls = document.iiif_urls()
             if iiif_urls:
                 # NOTE: If this url fails, may raise IIIFException
-                manifest = IIIFPresentation.from_url(iiif_urls[0])
+                manifest = GenizaIIIFPresentation.from_url(iiif_urls[0])
                 canvas = manifest.sequences[0].canvases[0]
             else:
                 # if there are no images available, use an empty canvas

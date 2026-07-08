@@ -1,0 +1,413 @@
+{
+  "@context": [
+    "http://iiif.io/api/search/1/context.json",
+    "http://iiif.io/api/extension/navplace/context.json",
+    "http://iiif.io/api/presentation/3/context.json"
+  ],
+  "id": "https://collections.library.yale.edu/manifests/33164290",
+  "type": "Manifest",
+  "label": {
+    "none": ["Uncertain genre"]
+  },
+  "homepage": [
+    {
+      "id": "https://collections.library.yale.edu/catalog/33164290",
+      "type": "Text",
+      "format": "text/html",
+      "label": {
+        "en": ["Yale Digital Collections page"]
+      }
+    }
+  ],
+  "requiredStatement": {
+    "label": {
+      "en": ["Provider"]
+    },
+    "value": {
+      "en": ["Yale University Library"]
+    }
+  },
+  "rendering": [
+    {
+      "id": "https://collections.library.yale.edu/pdfs/33164290.pdf",
+      "type": "Text",
+      "format": "application/pdf",
+      "label": {
+        "en": ["Download as PDF"]
+      }
+    }
+  ],
+  "seeAlso": [
+    {
+      "id": "https://collections.library.yale.edu/catalog/oai?verb=GetRecord&metadataPrefix=oai_mods&identifier=oai:collections.library.yale.edu:33164290",
+      "type": "Dataset",
+      "format": "application/mods+xml",
+      "profile": "http://www.loc.gov/mods/v3"
+    }
+  ],
+  "metadata": [
+    {
+      "label": {
+        "en": ["Published/Created Date"]
+      },
+      "value": {
+        "none": ["Circa 1570 BCE to 1983"]
+      }
+    },
+    {
+      "label": {
+        "en": ["Description"]
+      },
+      "value": {
+        "none": ["Arabic"]
+      }
+    },
+    {
+      "label": {
+        "en": ["Provenance"]
+      },
+      "value": {
+        "none": [
+          "Acquired by gift and purchase, 1889-2005.  Acquisition information is recorded in each individual description and on the Library’s Web site, here: https://beinecke.library.yale.edu/research-teaching/doing-research-beinecke/introduction-yale-papyrus-collection/guide-yale-papyrus#Acquisition, The Yale Papyrus Collection was held by the Yale University Library from 1899 to 1930, when it was moved to the Department of Classics. The collection was transferred from the Department of Classics to the Beinecke Rare Book and Manuscript Library gradually between 1964 and 1967. A group of items including wax tablets and mummy tags (P.CtYBR inv.4971-4985) was transferred from the Yale Peabody Museum of Natural History to the Beinecke Library in 1996., 1951"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": ["Language"]
+      },
+      "value": {
+        "none": ["Arabic"]
+      }
+    },
+    {
+      "label": {
+        "en": ["Call Number"]
+      },
+      "value": {
+        "none": ["YPC"]
+      }
+    },
+    {
+      "label": {
+        "en": ["Collection Note"]
+      },
+      "value": {
+        "none": [
+          "Beinecke Rare Book and Manuscript Library > Yale Papyrus Collection (YPC) > Acquisition information, 1951"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": ["Container / Volume Information"]
+      },
+      "value": {
+        "none": ["box P.CtYBR inv. 1705 qua"]
+      }
+    },
+    {
+      "label": {
+        "en": ["Extent of Digitization"]
+      },
+      "value": {
+        "none": ["Completely digitized"]
+      }
+    },
+    {
+      "label": {
+        "en": ["Finding Aid"]
+      },
+      "value": {
+        "none": [
+          "<span><a href=\"https://hdl.handle.net/10079/fa/beinecke.papyrus\">https://hdl.handle.net/10079/fa/beinecke.papyrus</a></span>"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": ["Archives at Yale Item Page"]
+      },
+      "value": {
+        "none": [
+          "<span><a href=\"https://archives.yale.edu/repositories/11/archival_objects/2402818\">https://archives.yale.edu/repositories/11/archival_objects/2402818</a></span>"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": ["Access"]
+      },
+      "value": {
+        "none": ["Public"]
+      }
+    },
+    {
+      "label": {
+        "en": ["Citation"]
+      },
+      "value": {
+        "none": [
+          "P.CtYBR inv. [#]. Yale Papyrus Collection, Beinecke Rare Book and Manuscript Library."
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": ["Object ID (OID)"]
+      },
+      "value": {
+        "none": ["33164290"]
+      }
+    }
+  ],
+  "provider": [
+    {
+      "id": "https://www.wikidata.org/wiki/Q2583293",
+      "type": "Agent",
+      "label": {
+        "en": ["Yale Library"]
+      },
+      "homepage": [
+        {
+          "id": "https://library.yale.edu/",
+          "type": "Text",
+          "label": {
+            "en": ["Yale Library homepage"]
+          },
+          "format": "text/html"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "type": "Canvas",
+      "items": [
+        {
+          "id": "https://collections.library.yale.edu/manifests/oid/33164290/canvas/33164296/page/1",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://collections.library.yale.edu/manifests/oid/33164290/canvas/33164296/image/1",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://collections.library.yale.edu/manifests/oid/33164290/canvas/33164296",
+              "body": {
+                "id": "https://collections.library.yale.edu/iiif/2/33164296/full/full/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "height": 5993,
+                "width": 3930,
+                "service": [
+                  {
+                    "@id": "https://collections.library.yale.edu/iiif/2/33164296",
+                    "@type": "ImageService2",
+                    "profile": "http://iiif.io/api/image/2/level2.json"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "id": "https://collections.library.yale.edu/manifests/oid/33164290/canvas/33164296",
+      "label": {
+        "none": ["P.CtYBR inv. 1705 qua"]
+      },
+      "thumbnail": [
+        {
+          "id": "https://collections.library.yale.edu/iiif/2/33164296/full/!300,300/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "height": 300,
+          "width": 197,
+          "service": [
+            {
+              "@id": "https://collections.library.yale.edu/iiif/2/33164296",
+              "@type": "ImageService2",
+              "profile": "http://iiif.io/api/image/2/level2.json"
+            }
+          ]
+        }
+      ],
+      "rendering": [
+        {
+          "id": "https://collections.library.yale.edu/iiif/2/33164296/full/full/0/default.jpg",
+          "label": {
+            "en": ["Full size"]
+          },
+          "type": "Image",
+          "format": "image/jpeg"
+        },
+        {
+          "id": "https://collections.library.yale.edu/download/tiff/33164296",
+          "label": {
+            "en": ["Full size original"]
+          },
+          "type": "Image",
+          "format": "image/tiff"
+        }
+      ],
+      "height": 5993,
+      "width": 3930,
+      "metadata": [
+        {
+          "label": {
+            "en": ["Image ID"]
+          },
+          "value": {
+            "none": ["33164296"]
+          }
+        },
+        {
+          "label": {
+            "en": ["Image Label"]
+          },
+          "value": {
+            "none": ["P.CtYBR inv. 1705 qua"]
+          }
+        },
+        {
+          "label": {
+            "en": ["Image Caption"]
+          },
+          "value": {
+            "none": ["P.CtYBR inv. 1705 qua"]
+          }
+        },
+        {
+          "label": {
+            "en": ["Link to this Image"]
+          },
+          "value": {
+            "none": [
+              "<span><a href='https://collections.library.yale.edu/catalog/33164290?child_oid=33164296' aria-label='Link to this image'>https://collections.library.yale.edu/catalog/33164290?child_oid=33164296</a></span>"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "Canvas",
+      "items": [
+        {
+          "id": "https://collections.library.yale.edu/manifests/oid/33164290/canvas/33164349/page/1",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://collections.library.yale.edu/manifests/oid/33164290/canvas/33164349/image/1",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://collections.library.yale.edu/manifests/oid/33164290/canvas/33164349",
+              "body": {
+                "id": "https://collections.library.yale.edu/iiif/2/33164349/full/full/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "height": 6065,
+                "width": 4024,
+                "service": [
+                  {
+                    "@id": "https://collections.library.yale.edu/iiif/2/33164349",
+                    "@type": "ImageService2",
+                    "profile": "http://iiif.io/api/image/2/level2.json"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "id": "https://collections.library.yale.edu/manifests/oid/33164290/canvas/33164349",
+      "label": {
+        "none": [""]
+      },
+      "thumbnail": [
+        {
+          "id": "https://collections.library.yale.edu/iiif/2/33164349/full/!300,300/0/default.jpg",
+          "type": "Image",
+          "format": "image/jpeg",
+          "height": 300,
+          "width": 199,
+          "service": [
+            {
+              "@id": "https://collections.library.yale.edu/iiif/2/33164349",
+              "@type": "ImageService2",
+              "profile": "http://iiif.io/api/image/2/level2.json"
+            }
+          ]
+        }
+      ],
+      "rendering": [
+        {
+          "id": "https://collections.library.yale.edu/iiif/2/33164349/full/full/0/default.jpg",
+          "label": {
+            "en": ["Full size"]
+          },
+          "type": "Image",
+          "format": "image/jpeg"
+        },
+        {
+          "id": "https://collections.library.yale.edu/download/tiff/33164349",
+          "label": {
+            "en": ["Full size original"]
+          },
+          "type": "Image",
+          "format": "image/tiff"
+        }
+      ],
+      "height": 6065,
+      "width": 4024,
+      "metadata": [
+        {
+          "label": {
+            "en": ["Image ID"]
+          },
+          "value": {
+            "none": ["33164349"]
+          }
+        },
+        {
+          "label": {
+            "en": ["Image Caption"]
+          },
+          "value": {
+            "none": ["5868366.tif"]
+          }
+        },
+        {
+          "label": {
+            "en": ["Link to this Image"]
+          },
+          "value": {
+            "none": [
+              "<span><a href='https://collections.library.yale.edu/catalog/33164290?child_oid=33164349' aria-label='Link to this image'>https://collections.library.yale.edu/catalog/33164290?child_oid=33164349</a></span>"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "thumbnail": [
+    {
+      "id": "https://collections.library.yale.edu/iiif/2/33164296/full/!300,300/0/default.jpg",
+      "type": "Image",
+      "format": "image/jpeg",
+      "height": 300,
+      "width": 197,
+      "service": [
+        {
+          "@id": "https://collections.library.yale.edu/iiif/2/33164296",
+          "@type": "ImageService2",
+          "profile": "http://iiif.io/api/image/2/level2.json"
+        }
+      ]
+    }
+  ],
+  "start": {
+    "id": "https://collections.library.yale.edu/manifests/oid/33164290/canvas/33164296",
+    "type": "Canvas"
+  },
+  "structures": [],
+  "navDate": "1569-01-01T00:00:00Z"
+}

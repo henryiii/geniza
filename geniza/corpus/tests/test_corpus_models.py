@@ -1,4 +1,6 @@
 import datetime
+import json
+from pathlib import Path
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
@@ -169,7 +171,7 @@ class TestFragment(TestCase):
         frag = Fragment.objects.create(shelfmark="TS 1")
         assert Fragment.objects.get_by_natural_key(frag.shelfmark) == frag
 
-    @patch("geniza.corpus.models.IIIFPresentation")
+    @patch("geniza.corpus.models.GenizaIIIFPresentation")
     def test_iiif_thumbnails(self, mockiifpres):
         # no iiif, should use placeholders
         frag = Fragment(shelfmark="TS 1")
@@ -274,10 +276,53 @@ class TestFragment(TestCase):
         assert labels[0] == "fake image"
 
     @pytest.mark.django_db
+    def test_iiif_images_v3_manifest(self):
+        # IIIF Presentation v3 manifest should be imported and cached on save (#1808)
+        fixture = Path(__file__).parent / "fixtures" / "iiif_v3_manifest_onb.json"
+        with open(fixture) as manifestfile:
+            v3_manifest = json.load(manifestfile)
+        with patch("piffle.presentation.requests.get") as mock_get:
+            mock_get.return_value.status_code = 200
+            mock_get.return_value.json.return_value = v3_manifest
+            frag = Fragment.objects.create(
+                shelfmark="P.Vindob. H 18",
+                iiif_url="https://api.onb.ac.at/iiif/presentation/v3/manifest/1005D477",
+            )
+        assert frag.manifest
+        assert frag.manifest.canvases.count() == 2
+        images, labels, canvases = frag.iiif_images()
+        assert len(images) == 2
+        assert "9v3kAB8F9BQruU1YHz8aLE" in str(images[0])
+        assert labels == ["3", "4"]
+
+    def test_iiif_images_v3_manifest_remote(self):
+        # v3 manifest loaded remotely, without a locally cached manifest (#1808)
+        fixture = Path(__file__).parent / "fixtures" / "iiif_v3_manifest_yale.json"
+        with open(fixture) as manifestfile:
+            v3_manifest = json.load(manifestfile)
+        frag = Fragment(
+            shelfmark="P.CtYBR inv. 1705 qua",
+            iiif_url="https://collections.library.yale.edu/manifests/33164290",
+        )
+        with patch("piffle.presentation.requests.get") as mock_get:
+            mock_get.return_value.status_code = 200
+            mock_get.return_value.json.return_value = v3_manifest
+            images, labels, canvases = frag.iiif_images()
+        assert len(images) == 2
+        assert "33164296" in str(images[0])
+        assert labels[0] == "P.CtYBR inv. 1705 qua"
+        assert (
+            canvases[0]
+            == "https://collections.library.yale.edu/manifests/oid/33164290/canvas/33164296"
+        )
+
+    @pytest.mark.django_db
     @patch("geniza.corpus.models.GenizaManifestImporter")
     def test_iiif_images_iiifexception(self, mock_manifestimporter):
         # patch IIIFPresentation.from_url to always raise IIIFException
-        with patch("geniza.corpus.models.IIIFPresentation") as mock_iiifpresentation:
+        with patch(
+            "geniza.corpus.models.GenizaIIIFPresentation"
+        ) as mock_iiifpresentation:
             mock_iiifpresentation.from_url = Mock()
             mock_iiifpresentation.from_url.side_effect = IIIFException
             mock_manifestimporter.return_value.import_paths.return_value = []
@@ -858,7 +903,7 @@ class TestDocument:
         # reactivate previous default (in case it matters for other tests)
         activate(current_lang)
 
-    @patch("geniza.corpus.models.IIIFPresentation")
+    @patch("geniza.corpus.models.GenizaIIIFPresentation")
     def test_iiif_urls(self, mock_pres):
         # create example doc with two fragments with URLs
         doc = Document.objects.create()

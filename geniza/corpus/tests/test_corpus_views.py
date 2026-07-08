@@ -1562,8 +1562,8 @@ class TestDocumentScholarshipView:
         assert docsearch_view.get_paginate_by(qs) == 2
 
 
-@patch("geniza.corpus.views.IIIFPresentation")
-@patch("geniza.corpus.models.IIIFPresentation")
+@patch("geniza.corpus.views.GenizaIIIFPresentation")
+@patch("geniza.corpus.models.GenizaIIIFPresentation")
 class TestDocumentManifestView:
     view_name = "corpus-uris:document-manifest"
 
@@ -1725,7 +1725,7 @@ class TestDocumentManifestView:
         assert view.get_absolute_url() == f"{document.permalink}iiif/manifest/"
 
 
-@patch("geniza.corpus.views.IIIFPresentation")
+@patch("geniza.corpus.views.GenizaIIIFPresentation")
 class TestDocumentAnnotationListView:
     view_name = DocumentAnnotationListView.viewname
 
