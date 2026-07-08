@@ -1,0 +1,142 @@
+{
+  "viewingDirection": "left-to-right",
+  "metadata": [
+    {
+      "label": "Condition",
+      "value": "Torn, holes, stained, rubbed"
+    },
+    {
+      "label": "Origin Place",
+      "value": "Fusṭāṭ"
+    },
+    {
+      "label": "Provenance",
+      "value": "Acquired in 1880, of uncertain provenance. Probably from the Cairo Genizah"
+    },
+    {
+      "label": "Physical Location",
+      "value": "Cambridge University Library"
+    },
+    {
+      "label": "Extent",
+      "value": "1 leaf. Leaf height: 30 cm, width: 23 cm."
+    },
+    {
+      "label": "Funding",
+      "value": ""
+    },
+    {
+      "label": "Abstract",
+      "value": "<p style='text-align: justify;'>Deed of sale in which Abū l-Faḵr b. ʿAmram sells to Abū l-Faraj a quarter of the apartment belonging to him in a house belonging to Sitt al-Riḍā in the al-Muʿtamid passage of the Tujīb quarter of Fusṭāṭ for 17 dinars. Dated Sivan 1544 (= 1233 CE). Signed by Evyatar ha-Kohen b. Ephraim, Daniel b. Saʿadya, and Joseph Bet Din Kohen Ṣadoq, under the authority of Abraham Maimonides.</p>"
+    },
+    {
+      "label": "Date of Creation",
+      "value": "1233 CE"
+    },
+    {
+      "label": "Title",
+      "value": "Legal document"
+    },
+    {
+      "label": "Author(s) of the Record",
+      "value": "CUL, CUDL PID Workflow"
+    },
+    {
+      "label": "Material",
+      "value": "Paper"
+    },
+    {
+      "label": "Classmark",
+      "value": "Add.2586"
+    },
+    {
+      "label": "Note(s)",
+      "value": "Verso is presumably blank but is glued to a sheet of paper."
+    },
+    {
+      "label": "Subject(s)",
+      "value": "Cairo Genizah"
+    },
+    {
+      "label": "Associated Name(s)",
+      "value": "Sitt al-Riḍā; Abū l-Faḵr b. ʿAmram; Abū l-Faraj b. Abū l-Faḵr b. ʿAmram; Abraham Maimonides"
+    },
+    {
+      "label": "Language(s)",
+      "value": "Hebrew; Judaeo-Arabic; Aramaic"
+    },
+    {
+      "label": "Layout",
+      "value": "27 lines (recto; verso is blank)"
+    }
+  ],
+  "@type": "sc:Manifest",
+  "attribution": "Provided by Cambridge University Library. Cambridge University Library  This image may be used in accord with fair use and fair dealing provisions, including teaching and research. If you wish to reproduce it within publications or on the public web, please contact genizah@lib.cam.ac.uk.   This metadata is published free of restrictions, under the terms of the Creative Commons CC0 1.0 Universal Public Domain Dedication.",
+  "description": "<p style='text-align: justify;'>Deed of sale in which Abū l-Faḵr b. ʿAmram sells to Abū l-Faraj a quarter of the apartment belonging to him in a house belonging to Sitt al-Riḍā in the al-Muʿtamid passage of the Tujīb quarter of Fusṭāṭ for 17 dinars. Dated Sivan 1544 (= 1233 CE). Signed by Evyatar ha-Kohen b. Ephraim, Daniel b. Saʿadya, and Joseph Bet Din Kohen Ṣadoq, under the authority of Abraham Maimonides.</p>",
+  "logo": "http://cudl.lib.cam.ac.uk/themeui/theme/images/logo.svg",
+  "@id": "http://cudl.lib.cam.ac.uk/iiif/MS-ADD-02586",
+  "label": "Legal document (Add.2586)",
+  "sequences": [
+    {
+      "canvases": [
+        {
+          "images": [
+            {
+              "resource": {
+                "@type": "dctypes:Image",
+                "service": {
+                  "profile": "http://iiif.io/api/image/2/level1.json",
+                  "@id": "https://images.lib.cam.ac.uk/iiif/MS-ADD-02586-000-00001.jp2",
+                  "@context": "http://iiif.io/api/image/2/context.json"
+                },
+                "format": "image/jpg",
+                "width": 6324,
+                "@id": "https://images.lib.cam.ac.uk/iiif/MS-ADD-02586-000-00001.jp2",
+                "height": 8112
+              },
+              "@type": "oa:Annotation",
+              "motivation": "sc:painting",
+              "on": "http://cudl.lib.cam.ac.uk/iiif/MS-ADD-02586/canvas/1"
+            }
+          ],
+          "@type": "sc:Canvas",
+          "width": 6324,
+          "@id": "http://cudl.lib.cam.ac.uk/iiif/MS-ADD-02586/canvas/1",
+          "label": "1r",
+          "height": 8112
+        },
+        {
+          "images": [
+            {
+              "resource": {
+                "@type": "dctypes:Image",
+                "service": {
+                  "profile": "http://iiif.io/api/image/2/level1.json",
+                  "@id": "https://images.lib.cam.ac.uk/iiif/MS-ADD-02586-000-00002.jp2",
+                  "@context": "http://iiif.io/api/image/2/context.json"
+                },
+                "format": "image/jpg",
+                "width": 6324,
+                "@id": "https://images.lib.cam.ac.uk/iiif/MS-ADD-02586-000-00002.jp2",
+                "height": 8484
+              },
+              "@type": "oa:Annotation",
+              "motivation": "sc:painting",
+              "on": "http://cudl.lib.cam.ac.uk/iiif/MS-ADD-02586/canvas/2"
+            }
+          ],
+          "@type": "sc:Canvas",
+          "width": 6324,
+          "@id": "http://cudl.lib.cam.ac.uk/iiif/MS-ADD-02586/canvas/2",
+          "label": "1v",
+          "height": 8484
+        }
+      ],
+      "@type": "sc:Sequence",
+      "@id": "http://cudl.lib.cam.ac.uk/iiif/MS-ADD-02586/sequence",
+      "label": "Current Page Order"
+    }
+  ],
+  "@context": "http://iiif.io/api/presentation/2/context.json",
+  "seeAlso": "https://services.cudl.lib.cam.ac.uk/v1/metadata/tei/MS-ADD-02586/"
+}

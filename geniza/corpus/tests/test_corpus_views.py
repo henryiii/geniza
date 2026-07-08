@@ -22,7 +22,7 @@ from taggit.models import Tag
 from geniza.annotations.models import Annotation
 from geniza.common.utils import absolutize_url
 from geniza.common.views import SolrDownError
-from geniza.corpus.iiif_utils import EMPTY_CANVAS_ID, new_iiif_canvas
+from geniza.corpus.iiif_utils import EMPTY_CANVAS_ID, load_iiif_from_dict
 from geniza.corpus.models import Document, DocumentType, Fragment, TextBlock
 from geniza.corpus.solr_queryset import DocumentSolrQuerySet, clean_html
 from geniza.corpus.views import (
@@ -1562,15 +1562,15 @@ class TestDocumentScholarshipView:
         assert docsearch_view.get_paginate_by(qs) == 2
 
 
-@patch("geniza.corpus.views.IIIFPresentation")
-@patch("geniza.corpus.models.IIIFPresentation")
+@patch("geniza.corpus.views.load_iiif")
+@patch("geniza.corpus.models.load_iiif")
 class TestDocumentManifestView:
     view_name = "corpus-uris:document-manifest"
 
     def test_no_images_no_transcription(
         self,
-        mock_view_iiifpres,
-        mock_model_iiifpres,
+        mock_model_load_iiif,
+        mock_view_load_iiif,
         client,
         document,
         source,
@@ -1586,8 +1586,8 @@ class TestDocumentManifestView:
 
     def test_images_no_transcription(
         self,
-        mock_view_iiifpres,
-        mock_model_iiifpres,
+        mock_model_load_iiif,
+        mock_view_load_iiif,
         client,
         document,
         source,
@@ -1595,22 +1595,29 @@ class TestDocumentManifestView:
     ):
         # document fragment has iiif, but no transcription; should return a manifest
 
-        mock_manifest = mock_view_iiifpres.from_url.return_value = (
-            mock_model_iiifpres.from_url.return_value
+        mock_manifest = load_iiif_from_dict(
+            {
+                "@context": "http://iiif.io/api/presentation/2/context.json",
+                "@id": "http://example.io/manifest/1",
+                "@type": "sc:Manifest",
+                "label": "Remote content",
+                "attribution": "Metadata is public domain; restrictions apply to images.",
+                "sequences": [
+                    {
+                        "@type": "sc:Sequence",
+                        "canvases": [{"@type": "sc:Canvas", "@id": "urn:m1/c1"}],
+                    }
+                ],
+            }
         )
-        mock_manifest.label = "Remote content"
-        mock_manifest.id = "http://example.io/manifest/1"
-        mock_manifest.attribution = (
-            "Metadata is public domain; restrictions apply to images."
+        mock_view_load_iiif.return_value = mock_model_load_iiif.return_value = (
+            mock_manifest
         )
-        mock_manifest.sequences = [
-            Mock(canvases=[{"@type": "sc:Canvas", "@id": "urn:m1/c1"}])
-        ]
 
         response = client.get(reverse(self.view_name, args=[document.pk]))
         assert response.status_code == 200
 
-        mock_view_iiifpres.from_url.assert_called_with(fragment.iiif_url)
+        mock_view_load_iiif.assert_called_with(fragment.iiif_url)
 
         # should not contain annotation list, since there is no transcription
         assertNotContains(response, "otherContent")
@@ -1631,11 +1638,20 @@ class TestDocumentManifestView:
         )
 
     def test_images_no_attribution(
-        self, mock_view_iiifpres, mock_model_iiifpres, client, document
+        self, mock_model_load_iiif, mock_view_load_iiif, client, document
     ):
         # manifest has no attribution
-        mock_manifest = mock_view_iiifpres.from_url.return_value
-        del mock_manifest.attribution  # remove attribution key
+        mock_manifest = load_iiif_from_dict(
+            {
+                "@context": "http://iiif.io/api/presentation/2/context.json",
+                "@id": "http://example.io/manifest/1",
+                "@type": "sc:Manifest",
+                "label": "Remote content",
+            }
+        )
+        mock_view_load_iiif.return_value = mock_model_load_iiif.return_value = (
+            mock_manifest
+        )
 
         # should only have the default attribution content
         response = client.get(reverse(self.view_name, args=[document.pk]))
@@ -1647,22 +1663,29 @@ class TestDocumentManifestView:
 
     @pytest.mark.django_db
     def test_image_order_override(
-        self, mock_view_iiifpres, mock_model_iiifpres, client, fragment
+        self, mock_model_load_iiif, mock_view_load_iiif, client, fragment
     ):
         # original manifest with canvases in order c1, c2, c3
-        mock_manifest = mock_view_iiifpres.from_url.return_value = (
-            mock_model_iiifpres.from_url.return_value
+        mock_manifest = load_iiif_from_dict(
+            {
+                "@context": "http://iiif.io/api/presentation/2/context.json",
+                "@id": "urn:m1",
+                "@type": "sc:Manifest",
+                "label": "Remote content",
+                "sequences": [
+                    {
+                        "@type": "sc:Sequence",
+                        "canvases": [
+                            {"@type": "sc:Canvas", "@id": "urn:m1/c%s" % (i + 1)}
+                            for i in range(3)
+                        ],
+                    }
+                ],
+            }
         )
-        mock_canvases = []
-        for i in range(3):
-            mock_canvas = MagicMock()
-            mock_canvas.id = "urn:m1/c%s" % (i + 1)
-            # replicate dict behavior to allow dict(canvas) cast, ensure @id present in result
-            mock_dict = {"@id": "urn:m1/c%s" % (i + 1)}
-            mock_canvas.keys.return_value = ["@id"]
-            mock_canvas.__getitem__.side_effect = mock_dict.__getitem__
-            mock_canvases.append(mock_canvas)
-        mock_manifest.sequences = [Mock(canvases=mock_canvases)]
+        mock_view_load_iiif.return_value = mock_model_load_iiif.return_value = (
+            mock_manifest
+        )
         # add image order override to a document
         document = Document.objects.create(
             image_overrides={
@@ -1681,8 +1704,8 @@ class TestDocumentManifestView:
 
     def test_no_images_transcription(
         self,
-        mock_view_iiifpres,
-        mock_model_iiifpres,
+        mock_model_load_iiif,
+        mock_view_load_iiif,
         client,
         document,
         source,
@@ -1702,7 +1725,7 @@ class TestDocumentManifestView:
         assert response.status_code == 200
 
         # should not load any remote manifests
-        assert mock_view_iiifpres.from_url.call_count == 0
+        assert mock_view_load_iiif.call_count == 0
         # should use empty canvas id
         assertContains(response, EMPTY_CANVAS_ID)
         # should include annotations
@@ -1714,7 +1737,7 @@ class TestDocumentManifestView:
         )
 
     def test_get_absolute_url(
-        self, mock_view_iiifpres, mock_model_iiifpres, document, source
+        self, mock_model_load_iiif, mock_view_load_iiif, document, source
     ):
         """should return manifest permalink"""
 
@@ -1725,17 +1748,17 @@ class TestDocumentManifestView:
         assert view.get_absolute_url() == f"{document.permalink}iiif/manifest/"
 
 
-@patch("geniza.corpus.views.IIIFPresentation")
+@patch("geniza.corpus.views.load_iiif")
 class TestDocumentAnnotationListView:
     view_name = DocumentAnnotationListView.viewname
 
-    def test_no_transcription(self, mockiifpres, client, document):
+    def test_no_transcription(self, mock_load_iiif, client, document):
         # no iiif or transcription; should 404
         response = client.get(reverse(self.view_name, args=[document.pk]))
         assert response.status_code == 404
 
     def test_images_transcription(
-        self, mockiifpres, client, document, source, fragment
+        self, mock_load_iiif, client, document, source, fragment
     ):
         # add a footnote with transcription content
         transcription = Footnote.objects.create(
@@ -1743,12 +1766,27 @@ class TestDocumentAnnotationListView:
             source=source,
             doc_relation=Footnote.DIGITAL_EDITION,
         )
-        mock_manifest = mockiifpres.from_url.return_value
-        test_canvas = new_iiif_canvas()
-        test_canvas.id = "urn:m1/c1"
-        test_canvas.width = 300
-        test_canvas.height = 250
-        mock_manifest.sequences = [Mock(canvases=[test_canvas])]
+        mock_load_iiif.return_value = load_iiif_from_dict(
+            {
+                "@context": "http://iiif.io/api/presentation/2/context.json",
+                "@id": "urn:m1",
+                "@type": "sc:Manifest",
+                "label": "Remote content",
+                "sequences": [
+                    {
+                        "@type": "sc:Sequence",
+                        "canvases": [
+                            {
+                                "@type": "sc:Canvas",
+                                "@id": "urn:m1/c1",
+                                "width": 300,
+                                "height": 250,
+                            }
+                        ],
+                    }
+                ],
+            }
+        )
         annotation_list_url = reverse(self.view_name, args=[document.pk])
         response = client.get(annotation_list_url)
         assert response.status_code == 200
@@ -1763,7 +1801,7 @@ class TestDocumentAnnotationListView:
         )
 
     def test_no_images_transcription(
-        self, mockiifpres, client, document, source, fragment
+        self, mock_load_iiif, client, document, source, fragment
     ):
         # remove iiif url from fixture document fragment has iiif
         fragment.url = ""
@@ -1790,14 +1828,14 @@ class TestDocumentAnnotationListView:
         assert response.status_code == 200
 
         # should not load any remote manifests
-        assert mockiifpres.from_url.call_count == 0
+        assert mock_load_iiif.call_count == 0
         # should use empty canvas id
         assertContains(response, EMPTY_CANVAS_ID)
         # should include transcription content
         assertContains(response, "here is my transcription text")
 
     def test_no_shared_resources(
-        self, mockiifpres, client, document, source, fragment, join
+        self, mock_load_iiif, client, document, source, fragment, join
     ):
         # a list object initialized once in iiif_utils.base_annotation_list
         # was getting reused, resulting in annotations being aggregated

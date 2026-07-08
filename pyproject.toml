@@ -15,7 +15,7 @@ dependencies = [
     "django-split-settings",
     "requests",
     "django-taggit>=6.0.0,<7.0",
-    "piffle>=0.6,<0.7",
+    "piffle>=0.7,<0.8",
     "django-multiselectfield>=1.0,<2.0",
     "django-modeltranslation>=0.19.15,<0.20",
     "django-admin-sortable2>=2.2.8,<2.3",

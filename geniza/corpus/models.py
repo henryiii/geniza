@@ -31,7 +31,7 @@ from djiffy.models import Manifest
 from modeltranslation.manager import MultilingualQuerySet
 from parasolr.django.indexing import ModelIndexable
 from piffle.image import IIIFImageClient
-from piffle.presentation import IIIFException, IIIFPresentation
+from piffle.utils import IIIFException
 from requests.exceptions import ConnectionError
 from taggit.managers import TaggableManager
 from unidecode import unidecode
@@ -48,7 +48,15 @@ from geniza.common.signals import detach_logentries
 from geniza.common.utils import absolutize_url
 from geniza.corpus.annotation_utils import document_id_from_manifest_uri
 from geniza.corpus.dates import DocumentDateMixin, PartialDate, standard_date_display
-from geniza.corpus.iiif_utils import GenizaManifestImporter, get_iiif_string
+from geniza.corpus.iiif_utils import (
+    GenizaManifestImporter,
+    canvas_image_service_id,
+    canvas_label,
+    get_iiif_string,
+    load_iiif,
+    manifest_attribution,
+    manifest_canvases,
+)
 from geniza.corpus.solr_queryset import DocumentSolrQuerySet
 from geniza.footnotes.models import Creator, Footnote
 
@@ -287,12 +295,12 @@ class Fragment(TrackChangesModel):
         canvases = []
         # use images from locally cached manifest if possible
         if self.manifest:
-            manifest_canvases = self.manifest.canvases.all()
+            cached_canvases = self.manifest.canvases.all()
             # handle no canvases on manifest; cached QS will not incur extra DB hit
-            if not manifest_canvases.count():
+            if not cached_canvases.count():
                 return None
             else:
-                for canvas in manifest_canvases:
+                for canvas in cached_canvases:
                     images.append(canvas.image)
                     labels.append(canvas.label)
                     canvases.append(canvas.uri)
@@ -300,12 +308,14 @@ class Fragment(TrackChangesModel):
         # if not cached, load from remote url
         elif allow_network_reqs:
             try:
-                manifest = IIIFPresentation.from_url(self.iiif_url)
-                for canvas in manifest.sequences[0].canvases:
-                    image_id = canvas.images[0].resource.service.id
+                manifest = load_iiif(self.iiif_url)
+                for canvas in manifest_canvases(manifest):
+                    image_id = canvas_image_service_id(canvas)
+                    if not image_id:
+                        continue
                     images.append(IIIFImageClient(*image_id.rsplit("/", 1)))
                     # label provides library's recto/verso designation
-                    labels.append(canvas.label)
+                    labels.append(canvas_label(canvas))
                     canvases.append(canvas.id)
             except (IIIFException, ConnectionError, HTTPError):
                 logger.warning("Error loading IIIF manifest: %s" % self.iiif_url)
@@ -1302,15 +1312,14 @@ class Document(ModelIndexable, DocumentDateMixin, PermalinkMixin, TaggableMixin)
         extra_attrs_set = set()
         for url in self.iiif_urls():
             # NOTE: If this url fails, may raise IIIFException
-            remote_manifest = IIIFPresentation.from_url(url)
+            remote_manifest = load_iiif(url)
             # CUDL attribution has some variation in tags;
             # would be nice to preserve tagged version,
             # for now, ignore tags so we can easily de-dupe
-            try:
-                extra_attrs_set.add(strip_tags(remote_manifest.attribution))
-            except AttributeError:
-                # attribution is optional, so ignore if not present
-                pass
+            attribution = manifest_attribution(remote_manifest)
+            # attribution is optional, so ignore if not present
+            if attribution:
+                extra_attrs_set.add(strip_tags(attribution))
         pgp = _("Princeton Geniza Project")
         # Translators: attribution for local IIIF manifests
         attribution = _("Compilation by %(pgp)s." % {"pgp": pgp})

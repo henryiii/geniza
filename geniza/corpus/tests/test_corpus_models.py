@@ -1,9 +1,10 @@
 import datetime
+import json
+from pathlib import Path
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
 import pytest
-from addict import Dict
 from bs4 import BeautifulSoup
 from django.conf import settings
 from django.contrib.admin.models import ADDITION, CHANGE, LogEntry
@@ -20,10 +21,11 @@ from django.utils.translation import activate, deactivate_all, get_language
 from django.utils.translation import override as translation_override
 from djiffy.models import Canvas, IIIFImage, Manifest
 from modeltranslation.manager import MultilingualQuerySet
-from piffle.presentation import IIIFException
+from piffle.utils import IIIFException
 
 from geniza.annotations.models import Annotation
 from geniza.corpus.dates import Calendar, PartialDate
+from geniza.corpus.iiif_utils import load_iiif_from_dict
 from geniza.corpus.models import (
     Collection,
     Dating,
@@ -169,8 +171,8 @@ class TestFragment(TestCase):
         frag = Fragment.objects.create(shelfmark="TS 1")
         assert Fragment.objects.get_by_natural_key(frag.shelfmark) == frag
 
-    @patch("geniza.corpus.models.IIIFPresentation")
-    def test_iiif_thumbnails(self, mockiifpres):
+    @patch("geniza.corpus.models.load_iiif")
+    def test_iiif_thumbnails(self, mock_load_iiif):
         # no iiif, should use placeholders
         frag = Fragment(shelfmark="TS 1")
         placeholder_thumbnails = frag.iiif_thumbnails()
@@ -193,40 +195,48 @@ class TestFragment(TestCase):
 
         frag.iiif_url = "http://example.co/iiif/ts-1"
         # return simplified part of the manifest we need for this
-        mockiifpres.from_url.return_value = Dict(
+        mock_load_iiif.return_value = load_iiif_from_dict(
             {
+                "@context": "http://iiif.io/api/presentation/2/context.json",
+                "@id": "http://example.co/iiif/ts-1",
+                "@type": "sc:Manifest",
                 "sequences": [
                     {
+                        "@type": "sc:Sequence",
                         "canvases": [
                             {
+                                "@id": "http://example.co/iiif/ts-1/canvas/00001",
+                                "@type": "sc:Canvas",
+                                "label": "1r",
                                 "images": [
                                     {
+                                        "@type": "oa:Annotation",
                                         "resource": {
                                             "service": {
-                                                "id": "http://example.co/iiif/ts-1/00001",
+                                                "@id": "http://example.co/iiif/ts-1/00001",
                                             }
-                                        }
+                                        },
                                     }
                                 ],
-                                "label": "1r",
-                                "uri": "http://example.co/iiif/ts-1/canvas/00001",
                             },
                             {
+                                "@id": "http://example.co/iiif/ts-1/canvas/00002",
+                                "@type": "sc:Canvas",
+                                "label": "1v",
                                 "images": [
                                     {
+                                        "@type": "oa:Annotation",
                                         "resource": {
                                             "service": {
-                                                "id": "http://example.co/iiif/ts-1/00002",
+                                                "@id": "http://example.co/iiif/ts-1/00002",
                                             }
-                                        }
+                                        },
                                     }
                                 ],
-                                "label": "1v",
-                                "uri": "http://example.co/iiif/ts-1/canvas/00002",
                             },
-                        ]
+                        ],
                     }
-                ]
+                ],
             }
         )
 
@@ -274,12 +284,58 @@ class TestFragment(TestCase):
         assert labels[0] == "fake image"
 
     @pytest.mark.django_db
+    def test_iiif_images_v3_manifest(self):
+        # IIIF Presentation v3 manifest should be imported and cached on save (#1808)
+        fixture = Path(__file__).parent / "fixtures" / "iiif_v3_manifest_onb.json"
+        with open(fixture) as manifestfile:
+            v3_manifest = json.load(manifestfile)
+        with patch("piffle.utils.requests.get") as mock_get:
+            mock_get.return_value.status_code = 200
+            # piffle parses with an object_hook; apply it like requests would
+            mock_get.return_value.json.side_effect = lambda **kwargs: json.loads(
+                json.dumps(v3_manifest), **kwargs
+            )
+            frag = Fragment.objects.create(
+                shelfmark="P.Vindob. H 18",
+                iiif_url="https://api.onb.ac.at/iiif/presentation/v3/manifest/1005D477",
+            )
+        assert frag.manifest
+        assert frag.manifest.canvases.count() == 2
+        images, labels, canvases = frag.iiif_images()
+        assert len(images) == 2
+        assert "9v3kAB8F9BQruU1YHz8aLE" in str(images[0])
+        assert labels == ["3", "4"]
+
+    def test_iiif_images_v3_manifest_remote(self):
+        # v3 manifest loaded remotely, without a locally cached manifest (#1808)
+        fixture = Path(__file__).parent / "fixtures" / "iiif_v3_manifest_yale.json"
+        with open(fixture) as manifestfile:
+            v3_manifest = json.load(manifestfile)
+        frag = Fragment(
+            shelfmark="P.CtYBR inv. 1705 qua",
+            iiif_url="https://collections.library.yale.edu/manifests/33164290",
+        )
+        with patch("piffle.utils.requests.get") as mock_get:
+            mock_get.return_value.status_code = 200
+            # piffle parses with an object_hook; apply it like requests would
+            mock_get.return_value.json.side_effect = lambda **kwargs: json.loads(
+                json.dumps(v3_manifest), **kwargs
+            )
+            images, labels, canvases = frag.iiif_images()
+        assert len(images) == 2
+        assert "33164296" in str(images[0])
+        assert labels[0] == "P.CtYBR inv. 1705 qua"
+        assert (
+            canvases[0]
+            == "https://collections.library.yale.edu/manifests/oid/33164290/canvas/33164296"
+        )
+
+    @pytest.mark.django_db
     @patch("geniza.corpus.models.GenizaManifestImporter")
     def test_iiif_images_iiifexception(self, mock_manifestimporter):
-        # patch IIIFPresentation.from_url to always raise IIIFException
-        with patch("geniza.corpus.models.IIIFPresentation") as mock_iiifpresentation:
-            mock_iiifpresentation.from_url = Mock()
-            mock_iiifpresentation.from_url.side_effect = IIIFException
+        # patch load_iiif to always raise IIIFException
+        with patch("geniza.corpus.models.load_iiif") as mock_load_iiif:
+            mock_load_iiif.side_effect = IIIFException
             mock_manifestimporter.return_value.import_paths.return_value = []
             frag = Fragment(shelfmark="TS 1")
             frag.iiif_url = "http://example.io/manifests/1"
@@ -287,7 +343,7 @@ class TestFragment(TestCase):
             # should log at level WARN
             with self.assertLogs(level="WARN"):
                 frag.iiif_images()
-                mock_iiifpresentation.from_url.assert_called()
+                mock_load_iiif.assert_called()
 
     @pytest.mark.django_db
     @patch("geniza.corpus.models.GenizaManifestImporter")
@@ -858,8 +914,8 @@ class TestDocument:
         # reactivate previous default (in case it matters for other tests)
         activate(current_lang)
 
-    @patch("geniza.corpus.models.IIIFPresentation")
-    def test_iiif_urls(self, mock_pres):
+    @patch("geniza.corpus.models.GenizaManifestImporter")
+    def test_iiif_urls(self, mock_manifestimporter):
         # create example doc with two fragments with URLs
         doc = Document.objects.create()
         frag = Fragment.objects.create(shelfmark="s1", iiif_url="foo")

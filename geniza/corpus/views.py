@@ -28,7 +28,6 @@ from django.views.generic import DetailView, FormView, ListView
 from django.views.generic.edit import FormMixin
 from parasolr.django.views import SolrLastModifiedMixin
 from parasolr.solr.base import SolrConnectionNotFound
-from piffle.presentation import IIIFPresentation
 from requests.exceptions import ConnectionError
 from tabular_export.admin import export_to_csv_response
 from taggit.models import Tag
@@ -37,6 +36,13 @@ from geniza.common.utils import absolutize_url
 from geniza.common.views import SolrDownError, SolrDownMixin
 from geniza.corpus import iiif_utils
 from geniza.corpus.forms import DocumentMergeForm, DocumentSearchForm, TagMergeForm
+from geniza.corpus.iiif_utils import (
+    canvas_to_v2_dict,
+    load_iiif,
+    manifest_attribution,
+    manifest_canvases,
+    manifest_label,
+)
 from geniza.corpus.ja import contains_arabic, contains_hebrew, ja_arabic_chars
 from geniza.corpus.models import Document, TextBlock
 from geniza.corpus.solr_queryset import DocumentSolrQuerySet
@@ -714,16 +720,16 @@ class DocumentManifestView(DocumentDetailView):
         attributions = set()
         for url in iiif_urls:
             # NOTE: If this url fails, may raise IIIFException
-            remote_manifest = IIIFPresentation.from_url(url)
+            remote_manifest = load_iiif(url)
             # CUDL attribution has some variation in tags;
             # would be nice to preserve tagged version,
             # for now, ignore tags so we can easily de-dupe
-            try:
-                attributions.add(strip_tags(remote_manifest.attribution))
-            except AttributeError:
-                # attribution is optional, so ignore if not present
-                pass
+            attribution = manifest_attribution(remote_manifest)
+            # attribution is optional, so ignore if not present
+            if attribution:
+                attributions.add(strip_tags(attribution))
 
+            remote_canvases = manifest_canvases(remote_manifest)
             # respect image order override if present
             ordered_canvases = []
             if document.image_overrides:
@@ -734,19 +740,15 @@ class DocumentManifestView(DocumentDetailView):
                     key=lambda item: item[1].get("order", float("inf")),
                 )
                 for canvas_id, _ in sorted_overrides:
-                    matches = [
-                        c
-                        for c in remote_manifest.sequences[0].canvases
-                        if c.id == canvas_id
-                    ]
+                    matches = [c for c in remote_canvases if c.id == canvas_id]
                     if matches:
                         ordered_canvases.append(matches[0])
             else:
-                ordered_canvases = remote_manifest.sequences[0].canvases
+                ordered_canvases = remote_canvases
 
             for canvas in ordered_canvases:
                 # do we want local canvas id, or rely on remote id?
-                local_canvas = dict(canvas)
+                local_canvas = canvas_to_v2_dict(canvas)
                 if first_canvas is None:
                     first_canvas = local_canvas
                 # TODO: can we build this from djiffy canvas?
@@ -758,7 +760,9 @@ class DocumentManifestView(DocumentDetailView):
                         "@id": str(remote_manifest.id),
                         "@type": "sc:Manifest",
                         "label": {
-                            "en": ["original source: %s" % remote_manifest.label]
+                            "en": [
+                                "original source: %s" % manifest_label(remote_manifest)
+                            ]
                         },
                     }
                 ]
@@ -832,8 +836,8 @@ class DocumentAnnotationListView(DocumentDetailView):
             iiif_urls = document.iiif_urls()
             if iiif_urls:
                 # NOTE: If this url fails, may raise IIIFException
-                manifest = IIIFPresentation.from_url(iiif_urls[0])
-                canvas = manifest.sequences[0].canvases[0]
+                manifest = load_iiif(iiif_urls[0])
+                canvas = manifest_canvases(manifest)[0]
             else:
                 # if there are no images available, use an empty canvas
                 canvas = iiif_utils.empty_iiif_canvas()
